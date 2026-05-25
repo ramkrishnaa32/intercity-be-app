@@ -1,0 +1,19 @@
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = [
+    "E501",   # line too long — handled by formatter
+    "B008",   # FastAPI uses Depends() in argument defaults; that's intentional
+]
+
+[tool.ruff.lint.per-file-ignores]
+"alembic/versions/*" = ["I001"]  # generated files; don't bikeshed import order
+"tests/*" = ["B017", "SIM117"]   # broad except / nested with are fine in tests
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgis/postgis:15-3.4
+    container_name: intercity-postgres
+    environment:
+      POSTGRES_USER: intercity
+      POSTGRES_PASSWORD: intercity
+      POSTGRES_DB: intercity_db
+    ports:
+      # 5433 on the host (5432 often already taken by a local Postgres install).
+      - "5433:5432"
+    volumes:
+      - intercity_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U intercity -d intercity_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: intercity-api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://intercity:intercity@postgres:5432/intercity_db
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./app:/code/app
+      - ./alembic:/code/alembic
+      - ./alembic.ini:/code/alembic.ini
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    profiles: ["full"]
+
+volumes:
+  intercity_pgdata:
